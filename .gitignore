@@ -231,3 +231,4 @@ mlflow.db
 mlruns/
 outputs/sweetviz_report.html
 *.bak
+data/raw/*.csv
