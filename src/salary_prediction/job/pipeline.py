@@ -63,17 +63,26 @@ def _setup_mlflow():
     return mlflow
 
 
-def _log_model(mlflow, pipeline, signature):
-    try:  # MLflow 3
-        return mlflow.sklearn.log_model(
-            pipeline, name="model", signature=signature,
-            registered_model_name=REGISTERED_MODEL_NAME,
-        )
-    except TypeError:  # MLflow 2
-        return mlflow.sklearn.log_model(
-            pipeline, artifact_path="model", signature=signature,
-            registered_model_name=REGISTERED_MODEL_NAME,
-        )
+# Recent MLflow saves scikit-learn models with skops, which refuses unknown types
+# by default. The tree structure of our own random forest is safe to trust.
+SKOPS_TRUSTED_TYPES = ["sklearn.tree._tree.Tree"]
+
+
+def _log_model(mlflow, pipeline, signature, register: bool = True):
+    kwargs = {"signature": signature}
+    if register:
+        kwargs["registered_model_name"] = REGISTERED_MODEL_NAME
+    attempts = [
+        {"name": "model", "skops_trusted_types": SKOPS_TRUSTED_TYPES},  # MLflow 3.x with skops
+        {"name": "model"},                                              # MLflow 3.x
+        {"artifact_path": "model"},                                     # MLflow 2.x
+    ]
+    for extra in attempts:
+        try:
+            return mlflow.sklearn.log_model(pipeline, **extra, **kwargs)
+        except TypeError:  # parameter not supported by this MLflow version
+            continue
+    raise RuntimeError("Could not log the model with this MLflow version")
 
 
 def run_pipeline(catalog=None, dataset: str = "adult", register: bool = True) -> dict:
@@ -176,10 +185,7 @@ def run_pipeline(catalog=None, dataset: str = "adult", register: bool = True) ->
         mlflow.log_dict({"labels": ["<=50k", ">50k"], "matrix": test_metrics["confusion_matrix"]},
                         "test_confusion_matrix.json")
         mlflow.log_text(report, "model_comparison.md")
-        if register:
-            _log_model(mlflow, fitted, signature)
-        else:
-            mlflow.sklearn.log_model(fitted, "model", signature=signature)
+        _log_model(mlflow, fitted, signature, register=register)
         winner_run_id = run.info.run_id
 
     # 6. Model registry: alias + traceability tags + limitations

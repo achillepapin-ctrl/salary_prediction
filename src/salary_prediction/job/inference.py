@@ -24,7 +24,10 @@ def load_model(model_uri: str = DEFAULT_MODEL_URI):
     import mlflow
 
     mlflow.set_tracking_uri(get_mlflow_tracking_uri())
-    return mlflow.sklearn.load_model(model_uri)
+    try:  # recent MLflow (skops format)
+        return mlflow.sklearn.load_model(model_uri, skops_trusted_types=["sklearn.tree._tree.Tree"])
+    except TypeError:
+        return mlflow.sklearn.load_model(model_uri)
 
 
 def predict(records, model, model_version: str = "unknown") -> list[dict]:
