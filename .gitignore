@@ -225,4 +225,9 @@ __marimo__/
 .streamlit/secrets.toml
 
 # mlflow
+mlflow.dbdata/raw/*.csv
+data/processed/
 mlflow.db
+mlruns/
+outputs/sweetviz_report.html
+*.bak

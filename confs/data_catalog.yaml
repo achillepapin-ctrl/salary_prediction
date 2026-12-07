@@ -1,0 +1,18 @@
+# Single source of truth for dataset locations and baseline dataset parameters.
+# Paths are relative to the project root. No credentials or service URLs here:
+# MLflow is configured with the MLFLOW_TRACKING_URI environment variable.
+datasets:
+  adult:
+    name: census_adult
+    description: UCI Census Income (Adult) - predict whether income is above USD 50K
+    source_urls:
+      - https://drive.usercontent.google.com/download?id=1oi94gnQaAK7EM-hO4CC5GP7DV-S5UEoZ&export=download&confirm=t
+      - https://archive.ics.uci.edu/ml/machine-learning-databases/adult/adult.data
+    raw_path: data/raw/census.csv
+    processed_path: data/processed/adult_cleaned.parquet
+    delta_path: data/processed/salaries_delta
+    target_column: salary
+    positive_label: ">50k"
+    test_size: 0.20
+    random_seed: 42
+    cv_folds: 5
