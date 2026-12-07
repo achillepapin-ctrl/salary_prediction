@@ -12,11 +12,18 @@ authors = [
 
 dependencies = [
     "codetiming>=1.4.0",
+    "deltalake>=1.7.0",
     "humanfriendly>=10.0",
     "loguru>=0.8.0",
     "mlflow>=3.18.0",
+    "omegaconf>=2.4.0",
+    "pandas>=3.1.2",
+    "pandera>=0.36.0",
+    "pyarrow>=26.0.1",
     "pydantic>=2.14.4",
     "pydantic-settings>=2.16.3",
+    "scikit-learn>=1.9.1",
+    "tabulate>=0.10.0",
 ]
 
 
@@ -37,9 +44,14 @@ formatters = [
 ]
 notebooks = [
     "ipykernel>=7.4.0",
+    "nbconvert>=7.17.2",
+    "sweetviz>=2.3.3",
 ]
 security = [
     "bandit>=1.9.4",
+]
+test = [
+    "pytest>=9.2.0",
 ]
 tests = [
     "pytest>=9.2.0",
